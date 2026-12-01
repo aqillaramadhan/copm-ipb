@@ -32,7 +32,7 @@ if (!$is_media && (trim($copm['id_divisi']) !== $user_div_id || $copm['status_co
     exit;
 }
 
-$page_title  = "Edit Pengajuan $id";
+$page_title  = $is_media ? "Kelola Status & Data $id" : "Edit Pengajuan $id";
 $divisi_list = $pdo->query("SELECT id_divisi, nama_divisi FROM DIVISI ORDER BY id_divisi ASC")->fetchAll();
 $event_list  = $pdo->query("SELECT id_event, nama_event FROM EVENT ORDER BY tgl_mulai DESC")->fetchAll();
 
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Tanggal posting diminta harus minimal H+3 dari tanggal masuk.';
     }
     if (strtotime($deadline_materi) >= strtotime($tgl_posting_diminta)) {
-        $errors[] = 'Batas kumpul bahan harus lebih awal dari tanggal posting yang diminta.';
+        $errors[] = 'Tenggat kumpul materi harus lebih awal dari tanggal posting yang diminta.';
     }
     if (!$is_poster && !$is_video && !$is_caption) {
         $errors[] = 'Pilih minimal satu jenis konten yang dibutuhkan.';
@@ -167,8 +167,14 @@ require_once '../layout/header.php';
 <div class="max-w-3xl mx-auto">
     <div class="mb-6">
         <a href="index.php" class="text-xs font-semibold text-sky-700 hover:underline">← Kembali ke Daftar COPM</a>
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight mt-2">Ubah Data & Status COPM (<?= htmlspecialchars($id) ?>)</h1>
-        <p class="text-sm text-slate-600 mt-1">Setiap perubahan status alur produksi akan tercatat otomatis di riwayat audit sistem.</p>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight mt-2">
+            <?= $is_media ? "Ubah Data & Status COPM (" . htmlspecialchars($id) . ")" : "Ubah Detail Pengajuan COPM (" . htmlspecialchars($id) . ")" ?>
+        </h1>
+        <p class="text-sm text-slate-600 mt-1">
+            <?= $is_media
+                ? 'Setiap perubahan status alur produksi akan tercatat otomatis di riwayat audit sistem.'
+                : 'Perubahan detail pengajuan hanya dapat dilakukan selama status masih Masuk dan belum diproses Tim Media.' ?>
+        </p>
     </div>
 
     <?php if (!empty($errors)): ?>
@@ -268,12 +274,12 @@ require_once '../layout/header.php';
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
             </div>
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Batas Kumpul Bahan *</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Tenggat Kumpul Materi *</label>
                 <input type="date" name="deadline_materi" required value="<?= htmlspecialchars($_POST['deadline_materi'] ?? $copm['deadline_materi']) ?>"
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
             </div>
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Tgl Posting Diminta *</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Target Tanggal Tayang *</label>
                 <input type="date" name="tgl_posting_diminta" required value="<?= htmlspecialchars($_POST['tgl_posting_diminta'] ?? $copm['tgl_posting_diminta']) ?>"
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
             </div>
