@@ -17,4 +17,13 @@ try {
 } catch (PDOException $e) {
     die("Koneksi ke database gagal: " . $e->getMessage());
 }
-?>
+
+if (!defined('BASE_URL')) {
+    $script_name = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $doc_root    = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+    if (preg_match('#^(/[^/]+)/#', $script_name, $m) && $doc_root !== '' && is_dir($doc_root . $m[1] . '/config')) {
+        define('BASE_URL', $m[1]);
+    } else {
+        define('BASE_URL', '');
+    }
+}
