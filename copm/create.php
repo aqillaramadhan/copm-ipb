@@ -9,6 +9,16 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+function generateNextCopmId(PDO $pdo): string
+{
+    $maxNum = (int) $pdo->query("
+        SELECT COALESCE(MAX(CAST(NULLIF(regexp_replace(id_copm, '\D', '', 'g'), '') AS INTEGER)), 0)
+        FROM COPM
+    ")->fetchColumn();
+
+    return 'C' . str_pad((string) ($maxNum + 1), 3, '0', STR_PAD_LEFT);
+}
+
 $page_title  = 'Ajukan Permohonan Publikasi';
 $is_media    = !empty($_SESSION['is_media']);
 $user_div_id = $_SESSION['user_divisi_id'] ?? '';
@@ -16,14 +26,9 @@ $user_div_id = $_SESSION['user_divisi_id'] ?? '';
 $divisi_list = $pdo->query("SELECT id_divisi, nama_divisi FROM DIVISI ORDER BY id_divisi ASC")->fetchAll();
 $event_list  = $pdo->query("SELECT id_event, nama_event FROM EVENT ORDER BY tgl_mulai DESC")->fetchAll();
 
-$last_id = $pdo->query("SELECT id_copm FROM COPM ORDER BY id_copm DESC LIMIT 1")->fetchColumn();
-$next_num = $last_id ? ((int) preg_replace('/\D/', '', $last_id)) + 1 : 1;
-$suggested_id = 'C' . str_pad((string) $next_num, 3, '0', STR_PAD_LEFT);
-
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id_copm             = strtoupper(trim($_POST['id_copm'] ?? ''));
     $judul_copm          = trim($_POST['judul_copm'] ?? '');
     $id_divisi           = (!$is_media && $user_div_id !== '') ? $user_div_id : trim($_POST['id_divisi'] ?? '');
     $id_event            = trim($_POST['id_event'] ?? '') !== '' ? trim($_POST['id_event']) : null;
@@ -36,11 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $is_video   = isset($_POST['is_video']);
     $is_caption = isset($_POST['is_caption']);
 
-    if ($id_copm === '' || $judul_copm === '' || $id_divisi === '') {
-        $errors[] = 'ID pengajuan, judul publikasi, dan divisi pengaju wajib diisi.';
-    }
-    if (strlen($id_copm) > 10) {
-        $errors[] = 'ID COPM maksimal 10 karakter (contoh: ' . $suggested_id . ').';
+    if ($judul_copm === '' || $id_divisi === '') {
+        $errors[] = 'Judul publikasi dan divisi pengaju wajib diisi.';
     }
     if (strtotime($tgl_posting_diminta) < strtotime($tgl_masuk . ' +3 days')) {
         $errors[] = 'Tanggal posting diminta harus minimal H+3 dari tanggal masuk pengajuan.';
@@ -53,16 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $cek_id = $pdo->prepare("SELECT 1 FROM COPM WHERE TRIM(id_copm) = :id");
-        $cek_id->execute([':id' => $id_copm]);
-        if ($cek_id->fetchColumn()) {
-            $errors[] = "ID pengajuan \"{$id_copm}\" sudah digunakan. Silakan gunakan ID lain (misalnya {$suggested_id}).";
-        }
-    }
-
-    if (empty($errors)) {
         try {
             $pdo->beginTransaction();
+
+            $id_copm = generateNextCopmId($pdo);
 
             $stmt = $pdo->prepare("
                 INSERT INTO COPM (id_copm, judul_copm, deskripsi_kebutuhan, tgl_masuk, tgl_posting_diminta, deadline_materi, status_copm, id_divisi, id_event)
@@ -113,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->rollBack();
             $sqlState = $e->getCode();
             if ($sqlState === '23505') {
-                $errors[] = "ID pengajuan \"{$id_copm}\" sudah terdaftar di sistem. Silakan gunakan ID lain (misalnya {$suggested_id}).";
+                $errors[] = 'Terjadi bentrok nomor urut otomatis. Silakan klik Simpan Pengajuan kembali.';
             } elseif ($sqlState === '23514') {
                 $errors[] = 'Data melanggar aturan validasi sistem (pastikan tanggal tayang minimal H+3, tenggat bahan sebelum tanggal tayang, dan durasi/karakter bernilai positif).';
             } elseif ($sqlState === '22001') {
@@ -146,19 +142,11 @@ require_once '../layout/header.php';
     <?php endif; ?>
 
     <form method="POST" class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">ID COPM *</label>
-                <input type="text" name="id_copm" required maxlength="10"
-                       value="<?= htmlspecialchars($_POST['id_copm'] ?? $suggested_id) ?>"
-                       class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
-            </div>
-            <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Judul Publikasi Konten *</label>
-                <input type="text" name="judul_copm" required placeholder="Contoh: Poster Open Recruitment Staf Magang"
-                       value="<?= htmlspecialchars($_POST['judul_copm'] ?? '') ?>"
-                       class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-            </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Judul Publikasi Konten *</label>
+            <input type="text" name="judul_copm" required placeholder="Contoh: Poster Open Recruitment Staf Magang"
+                   value="<?= htmlspecialchars($_POST['judul_copm'] ?? '') ?>"
+                   class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
