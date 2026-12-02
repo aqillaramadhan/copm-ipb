@@ -294,12 +294,18 @@ require_once '../layout/header.php';
                         <span class="font-semibold text-sm text-indigo-900">Poster (Desain Grafis / Feed / Story)</span>
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                        <input type="text" name="ukuran_poster" placeholder="Ukuran Poster"
-                               value="<?= htmlspecialchars($_POST['ukuran_poster'] ?? ($poster['ukuran_poster'] ?? '1080x1350 px (4:5 Feed)')) ?>"
-                               class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
-                        <input type="text" name="warna_dominan" placeholder="Warna Dominan"
-                               value="<?= htmlspecialchars($_POST['warna_dominan'] ?? ($poster['warna_dominan'] ?? 'Biru IPB & Putih')) ?>"
-                               class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran & Rasio Poster</label>
+                            <input type="text" name="ukuran_poster" placeholder="Contoh: 1080x1350 px (4:5 Feed)"
+                                   value="<?= htmlspecialchars($_POST['ukuran_poster'] ?? ($poster['ukuran_poster'] ?? '1080x1350 px (4:5 Feed)')) ?>"
+                                   class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Palet / Warna Dominan</label>
+                            <input type="text" name="warna_dominan" placeholder="Contoh: Biru IPB & Putih"
+                                   value="<?= htmlspecialchars($_POST['warna_dominan'] ?? ($poster['warna_dominan'] ?? 'Biru IPB & Putih')) ?>"
+                                   class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
                     </div>
                 </div>
 
@@ -309,15 +315,24 @@ require_once '../layout/header.php';
                         <span class="font-semibold text-sm text-rose-900">Video (Reels / Short / Teaser)</span>
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                        <input type="number" name="durasi_detik" min="1" placeholder="Durasi (detik)"
-                               value="<?= htmlspecialchars($_POST['durasi_detik'] ?? ($video['durasi_detik'] ?? '30')) ?>"
-                               class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
-                        <select name="format_video" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
-                            <?php $cur_fmt = $_POST['format_video'] ?? ($video['format_video'] ?? 'REELS'); ?>
-                            <?php foreach (['REELS', 'MP4', 'SHORT', 'MOV', 'AVI', 'WEBM'] as $fmt): ?>
-                                <option value="<?= $fmt ?>" <?= ($cur_fmt === $fmt) ? 'selected' : '' ?>><?= $fmt ?></option>
-                            <?php endforeach; ?>
-                        </select>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Target Durasi Video (Detik)</label>
+                            <div class="relative">
+                                <input type="number" name="durasi_detik" min="1" placeholder="Contoh: 30"
+                                       value="<?= htmlspecialchars($_POST['durasi_detik'] ?? ($video['durasi_detik'] ?? '30')) ?>"
+                                       class="w-full pl-3 pr-14 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <span class="absolute inset-y-0 right-3 flex items-center text-[11px] font-medium text-slate-400 pointer-events-none">detik</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Format Publikasi Video</label>
+                            <select name="format_video" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <?php $cur_fmt = $_POST['format_video'] ?? ($video['format_video'] ?? 'REELS'); ?>
+                                <?php foreach (['REELS', 'MP4', 'SHORT', 'MOV', 'AVI', 'WEBM'] as $fmt): ?>
+                                    <option value="<?= $fmt ?>" <?= ($cur_fmt === $fmt) ? 'selected' : '' ?>><?= $fmt ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -327,12 +342,21 @@ require_once '../layout/header.php';
                         <span class="font-semibold text-sm text-teal-900">Caption (Teks Publikasi & Hashtag)</span>
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                        <input type="number" name="jumlah_karakter" min="1" placeholder="Jumlah Karakter"
-                               value="<?= htmlspecialchars($_POST['jumlah_karakter'] ?? ($caption['jumlah_karakter'] ?? '500')) ?>"
-                               class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
-                        <input type="text" name="hashtag" placeholder="Hashtag"
-                               value="<?= htmlspecialchars($_POST['hashtag'] ?? ($caption['hashtag'] ?? '#OrmawaIPB #IPBUniversity')) ?>"
-                               class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Estimasi Panjang Teks (Karakter)</label>
+                            <div class="relative">
+                                <input type="number" name="jumlah_karakter" min="1" placeholder="Contoh: 500"
+                                       value="<?= htmlspecialchars($_POST['jumlah_karakter'] ?? ($caption['jumlah_karakter'] ?? '500')) ?>"
+                                       class="w-full pl-3 pr-16 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <span class="absolute inset-y-0 right-3 flex items-center text-[11px] font-medium text-slate-400 pointer-events-none">karakter</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hashtag Wajib</label>
+                            <input type="text" name="hashtag" placeholder="Contoh: #OrmawaIPB #IPBUniversity"
+                                   value="<?= htmlspecialchars($_POST['hashtag'] ?? ($caption['hashtag'] ?? '#OrmawaIPB #IPBUniversity')) ?>"
+                                   class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
                     </div>
                 </div>
             </div>
