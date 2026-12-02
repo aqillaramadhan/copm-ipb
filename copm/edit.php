@@ -225,18 +225,11 @@ require_once '../layout/header.php';
             </div>
         <?php endif; ?>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">ID COPM</label>
-                <input type="text" disabled value="<?= htmlspecialchars($id) ?>"
-                       class="w-full px-3.5 py-2 border border-slate-200 bg-slate-100 text-slate-500 rounded-lg text-sm font-mono">
-            </div>
-            <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Judul Publikasi Konten *</label>
-                <input type="text" name="judul_copm" required
-                       value="<?= htmlspecialchars($_POST['judul_copm'] ?? $copm['judul_copm']) ?>"
-                       class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-            </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Judul Publikasi Konten *</label>
+            <input type="text" name="judul_copm" required
+                   value="<?= htmlspecialchars($_POST['judul_copm'] ?? $copm['judul_copm']) ?>"
+                   class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
