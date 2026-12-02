@@ -156,7 +156,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (PDOException $e) {
             $pdo->rollBack();
-            $errors[] = 'Gagal memperbarui data: ' . $e->getMessage();
+            $sqlState = $e->getCode();
+            if ($sqlState === '23514') {
+                $errors[] = 'Perubahan ditolak karena melanggar aturan jadwal (tanggal tayang minimal H+3 dari tanggal masuk dan tenggat materi sebelum tanggal tayang).';
+            } elseif ($sqlState === '22001') {
+                $errors[] = 'Teks yang dimasukkan terlalu panjang dan melebihi batas karakter kolom.';
+            } elseif ($sqlState === '23503') {
+                $errors[] = 'Referensi divisi atau event yang dipilih tidak ditemukan.';
+            } else {
+                $errors[] = 'Terjadi kendala saat memperbarui data. Silakan periksa kembali isian formulir.';
+            }
         }
     }
 }

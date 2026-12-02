@@ -39,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($id_copm === '' || $judul_copm === '' || $id_divisi === '') {
         $errors[] = 'ID pengajuan, judul publikasi, dan divisi pengaju wajib diisi.';
     }
+    if (strlen($id_copm) > 10) {
+        $errors[] = 'ID COPM maksimal 10 karakter (contoh: ' . $suggested_id . ').';
+    }
     if (strtotime($tgl_posting_diminta) < strtotime($tgl_masuk . ' +3 days')) {
         $errors[] = 'Tanggal posting diminta harus minimal H+3 dari tanggal masuk pengajuan.';
     }
@@ -47,6 +50,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!$is_poster && !$is_video && !$is_caption) {
         $errors[] = 'Pilih minimal satu jenis konten yang dibutuhkan (Poster, Video, atau Caption).';
+    }
+
+    if (empty($errors)) {
+        $cek_id = $pdo->prepare("SELECT 1 FROM COPM WHERE TRIM(id_copm) = :id");
+        $cek_id->execute([':id' => $id_copm]);
+        if ($cek_id->fetchColumn()) {
+            $errors[] = "ID pengajuan \"{$id_copm}\" sudah digunakan. Silakan gunakan ID lain (misalnya {$suggested_id}).";
+        }
     }
 
     if (empty($errors)) {
@@ -100,7 +111,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (PDOException $e) {
             $pdo->rollBack();
-            $errors[] = 'Gagal menyimpan pengajuan: ' . $e->getMessage();
+            $sqlState = $e->getCode();
+            if ($sqlState === '23505') {
+                $errors[] = "ID pengajuan \"{$id_copm}\" sudah terdaftar di sistem. Silakan gunakan ID lain (misalnya {$suggested_id}).";
+            } elseif ($sqlState === '23514') {
+                $errors[] = 'Data melanggar aturan validasi sistem (pastikan tanggal tayang minimal H+3, tenggat bahan sebelum tanggal tayang, dan durasi/karakter bernilai positif).';
+            } elseif ($sqlState === '22001') {
+                $errors[] = 'Teks yang dimasukkan terlalu panjang dan melebihi batas karakter kolom.';
+            } elseif ($sqlState === '23503') {
+                $errors[] = 'Referensi divisi atau event yang dipilih tidak valid.';
+            } else {
+                $errors[] = 'Terjadi kendala saat menyimpan pengajuan. Silakan periksa kembali isian formulir.';
+            }
         }
     }
 }
