@@ -71,10 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Judul publikasi dan divisi pengaju wajib diisi.';
     }
     if (strtotime($tgl_posting_diminta) < strtotime($tgl_masuk . ' +3 days')) {
-        $errors[] = 'Tanggal posting diminta harus minimal H+3 dari tanggal masuk.';
+        $errors[] = 'Target tanggal tayang harus minimal H+3 dari tanggal masuk.';
     }
     if (strtotime($deadline_materi) >= strtotime($tgl_posting_diminta)) {
-        $errors[] = 'Tenggat kumpul materi harus lebih awal dari tanggal posting yang diminta.';
+        $errors[] = 'Tenggat kumpul materi harus lebih awal dari target tanggal tayang.';
     }
     if (!$is_poster && !$is_video && !$is_caption) {
         $errors[] = 'Pilih minimal satu jenis konten yang dibutuhkan.';
@@ -158,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->rollBack();
             $sqlState = $e->getCode();
             if ($sqlState === '23514') {
-                $errors[] = 'Perubahan ditolak karena melanggar aturan jadwal (tanggal tayang minimal H+3 dari tanggal masuk dan tenggat materi sebelum tanggal tayang).';
+                $errors[] = 'Perubahan ditolak karena melanggar aturan jadwal (target tanggal tayang minimal H+3 dari tanggal masuk dan tenggat kumpul materi sebelum target tanggal tayang).';
             } elseif ($sqlState === '22001') {
                 $errors[] = 'Teks yang dimasukkan terlalu panjang dan melebihi batas karakter kolom.';
             } elseif ($sqlState === '23503') {
@@ -279,11 +279,13 @@ require_once '../layout/header.php';
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Tenggat Kumpul Materi *</label>
                 <input type="date" name="deadline_materi" required value="<?= htmlspecialchars($_POST['deadline_materi'] ?? $copm['deadline_materi']) ?>"
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <p class="text-[11px] text-slate-500 mt-1">Harus sebelum target tanggal tayang</p>
             </div>
             <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Target Tanggal Tayang *</label>
                 <input type="date" name="tgl_posting_diminta" required value="<?= htmlspecialchars($_POST['tgl_posting_diminta'] ?? $copm['tgl_posting_diminta']) ?>"
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <p class="text-[11px] text-slate-500 mt-1">Minimal H+3 dari tanggal masuk</p>
             </div>
         </div>
 

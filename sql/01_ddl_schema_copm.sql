@@ -256,7 +256,7 @@ DECLARE
     v_actor_id CHAR(10);
 BEGIN
     IF OLD.status_copm IS DISTINCT FROM NEW.status_copm THEN
-        -- Menggunakan fallback 'A001' (Koordinator Media Branding) agar tidak
+        -- Menggunakan fallback 'A001' (Koordinator Divisi Media dan Publikasi) agar tidak
         -- melanggar fk_statuslog_anggota saat UPDATE dieksekusi langsung di DBeaver
         v_actor_id := COALESCE(
             NULLIF(current_setting('app.current_user_id', TRUE), ''),

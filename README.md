@@ -19,6 +19,8 @@ Sistem manajemen basis data terpusat untuk mengelola permohonan publikasi konten
    - Setiap pengajuan baru maupun perubahan status produksi terekam secara kronologis lengkap dengan waktu perubahan, catatan revisi, dan identitas pengurus yang terverifikasi sesi login (didukung *trigger* PostgreSQL `trg_copm_status_log`).
 6. **Ekspor Laporan Excel (`.xlsx`) & Pengurutan Dinamis**
    - Mendukung ekspor data pengajuan beserta spesifikasi konten langsung ke format Microsoft Excel (`.xlsx`), filter berdasarkan status, serta pengurutan naik/turun (*ascending/descending*) pada setiap kolom tabel.
+7. **Tampilan Detail Produksi & Akun Media (Baca-Saja)**
+   - Halaman detail setiap pengajuan menampilkan penugasan tim (PIC utama), riwayat revisi, jadwal posting per akun, dan metadata file hasil final; halaman Akun Media menampilkan status aktif akun beserta ringkasan jadwal terhubung. Hak akses mengikuti sudut pandang pengguna yang sama.
 
 ---
 
@@ -28,7 +30,7 @@ Sistem manajemen basis data terpusat untuk mengelola permohonan publikasi konten
 - **Database:** PostgreSQL 15+ dengan skema relasional ternormalisasi **3NF** yang terdiri dari **13 tabel**:
   - Entitas Utama: `DIVISI`, `ANGGOTA`, `EVENT`, `COPM`
   - Subtipe Konten: `COPM_POSTER`, `COPM_VIDEO`, `COPM_CAPTION`
-  - Produksi & Penjadwalan: `TIM_PRODUKSI`, `PENUGASAN`, `MATERI_PENDUKUNG`, `JADWAL_TAYANG`, `AKUN_MEDSOS`
+  - Produksi & Penjadwalan: `PENUGASAN`, `REVISI`, `JADWAL_POSTING`, `FILE_HASIL`, `AKUN_MEDIA`
   - Audit Log: `STATUS_LOG`
 - **Frontend:** HTML5, Tailwind CSS, Vanilla JavaScript
 - **Deployment:** Siap dijalankan secara lokal (XAMPP + PostgreSQL) maupun kontainer Docker (Render + Neon.tech)
@@ -39,6 +41,8 @@ Sistem manajemen basis data terpusat untuk mengelola permohonan publikasi konten
 
 ```text
 copm-ipb/
+├── akun/
+│   └── index.php            # Daftar akun media sosial & ringkasan jadwal terhubung (baca-saja)
 ├── auth/
 │   ├── login.php            # Halaman autentikasi pengurus berdasarkan tabel ANGGOTA
 │   └── logout.php           # Pembersihan sesi pengguna
@@ -47,6 +51,7 @@ copm-ipb/
 ├── copm/
 │   ├── create.php           # Form pengajuan permohonan publikasi baru
 │   ├── delete.php           # Penghapusan pengajuan dengan proteksi hak akses divisi
+│   ├── detail.php           # Detail pengajuan: penugasan, revisi, jadwal posting, & file hasil (baca-saja)
 │   ├── edit.php             # Pembaruan data & transisi status produksi
 │   ├── export_excel.php     # Generator file Microsoft Excel (.xlsx)
 │   └── index.php            # Daftar pengajuan COPM, filter status, sort, & modal email

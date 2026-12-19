@@ -46,7 +46,7 @@ SELECT COUNT(*) AS sisa_log_c009 FROM STATUS_LOG WHERE id_copm = 'C009';
 -- KELOMPOK 2: TO PERFORM SEARCHES ON (PENCARIAN MULTI-KRITERIA)
 -- ============================================================================
 
--- 2A. Pencarian Personel Divisi Media Branding beserta Hierarki Supervisor (Self-Join)
+-- 2A. Pencarian Personel Divisi Media dan Publikasi beserta Hierarki Supervisor (Self-Join)
 SELECT a.id_anggota,
        a.nama_anggota,
        a.jabatan,
@@ -161,7 +161,7 @@ LEFT JOIN ANGGOTA a ON p.id_anggota = a.id_anggota
 WHERE c.tgl_masuk BETWEEN '2026-09-01' AND '2026-12-31'
 ORDER BY d.id_divisi, c.tgl_masuk;
 
--- TQ-05: Laporan Distribusi Total Beban Kerja (Aktif & Selesai) Anggota Media Branding
+-- TQ-05: Laporan Distribusi Total Beban Kerja (Aktif & Selesai) Anggota Divisi Media dan Publikasi
 SELECT a.id_anggota,
        a.nama_anggota,
        a.jabatan,

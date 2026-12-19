@@ -211,6 +211,9 @@ require_once '../layout/header.php';
                             </td>
                             <td data-sort="<?= htmlspecialchars(strtolower($row['status_copm'])) ?>" class="py-4 px-4 align-top whitespace-nowrap"><?= badgeStatus($row['status_copm']) ?></td>
                             <td class="py-4 px-4 align-top text-right whitespace-nowrap space-x-1.5">
+                                <a href="detail.php?id=<?= urlencode($cid) ?>" class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                                    Detail
+                                </a>
                                 <button type="button"
                                         onclick='openEmailModal(<?= json_encode([
                                             "id"       => $cid,

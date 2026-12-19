@@ -19,7 +19,7 @@ INSERT INTO ANGGOTA (id_anggota, nama_anggota, jabatan, email_anggota, id_divisi
 ('A001', 'Raka Aditya Pratama',   'Koordinator Media Publikasi', 'raka.aditya@dummy.ac.id',     'DIV02', NULL),
 ('A002', 'Citra Dewi Lestari',    'Supervisor Konten Visual',    'citra.dewi@dummy.ac.id',      'DIV02', 'A001'),
 ('A003', 'Damar Wijaya',          'Staf Desain Grafis',          'damar.wijaya@dummy.ac.id',    'DIV02', 'A002'),
-('A004', 'intan Permatasari',     'Staf Copywriting dan Admin',  'intan.permata@dummy.ac.id',   'DIV02', 'A002'),
+('A004', 'Intan Permatasari',     'Staf Copywriting dan Admin',  'intan.permata@dummy.ac.id',   'DIV02', 'A002'),
 ('A005', 'Galih Ramadhan',        'Staf Ilustrasi dan Layout',   'galih.ramadhan@dummy.ac.id',  'DIV02', 'A002'),
 ('A006', 'Nisa Rahmawati',        'Staf Videografi dan Motion',  'nisa.rahmawati@dummy.ac.id',  'DIV02', 'A002'),
 ('A007', 'Bagas Prakoso',         'Ketua Divisi Pendidikan',     'bagas.prakoso@dummy.ac.id',   'DIV01', NULL),
@@ -43,7 +43,7 @@ INSERT INTO AKUN_MEDIA (id_akun, platform, username, link_profil, status_aktif) 
 ('AK05', 'LinkedIn',  'Ormawa Mahasiswa Kampus', 'https://linkedin.com/company/ormawa-kampus',   TRUE),
 ('AK06', 'Threads',   '@ormawa.kampus.threads',  'https://threads.net/@ormawa.kampus.threads',   FALSE);
 
--- 5. INSERT COPM (8 Record Fiktif - Memenuhi H-3 dan deadline_materi < tgl_posting_diminta)
+-- 5. INSERT COPM (8 Record Fiktif - Memenuhi minimal H+3 dari tgl_masuk dan deadline_materi < tgl_posting_diminta)
 INSERT INTO COPM (id_copm, judul_copm, deskripsi_kebutuhan, tgl_masuk, tgl_posting_diminta, deadline_materi, status_copm, id_divisi, id_event) VALUES
 ('C001', 'Publikasi Pendaftaran Simposium Nasional Teknologi Hijau',  'Poster feed pendaftaran, video teaser 30 detik, dan caption alur daftar.', '2026-09-01', '2026-09-10', '2026-09-07', 'Tayang',    'DIV01', 'EVT01'),
 ('C002', 'Carousel Pengumuman Narasumber Utama Simposium 2026',        'Poster carousel 5 slide profil pembicara beserta caption informatif.',   '2026-09-05', '2026-09-14', '2026-09-11', 'Tayang',    'DIV01', 'EVT01'),

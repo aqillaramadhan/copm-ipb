@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -45,10 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Judul publikasi dan divisi pengaju wajib diisi.';
     }
     if (strtotime($tgl_posting_diminta) < strtotime($tgl_masuk . ' +3 days')) {
-        $errors[] = 'Tanggal posting diminta harus minimal H+3 dari tanggal masuk pengajuan.';
+        $errors[] = 'Target tanggal tayang harus minimal H+3 dari tanggal masuk.';
     }
     if (strtotime($deadline_materi) >= strtotime($tgl_posting_diminta)) {
-        $errors[] = 'Batas kumpul bahan harus lebih awal dari tanggal posting yang diminta.';
+        $errors[] = 'Tenggat kumpul materi harus lebih awal dari target tanggal tayang.';
     }
     if (!$is_poster && !$is_video && !$is_caption) {
         $errors[] = 'Pilih minimal satu jenis konten yang dibutuhkan (Poster, Video, atau Caption).';
@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $pdo->commit();
-            header('Location: index.php?msg=created¬ify=' . urlencode($id_copm));
+            header('Location: index.php?msg=created&notify=' . urlencode($id_copm));
             exit;
         } catch (PDOException $e) {
             $pdo->rollBack();
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($sqlState === '23505') {
                 $errors[] = 'Terjadi bentrok nomor urut otomatis. Silakan klik Simpan Pengajuan kembali.';
             } elseif ($sqlState === '23514') {
-                $errors[] = 'Data melanggar aturan validasi sistem (pastikan tanggal tayang minimal H+3, tenggat bahan sebelum tanggal tayang, dan durasi/karakter bernilai positif).';
+                $errors[] = 'Data melanggar aturan validasi sistem (pastikan target tanggal tayang minimal H+3 dari tanggal masuk, tenggat kumpul materi sebelum target tanggal tayang, dan durasi/karakter bernilai positif).';
             } elseif ($sqlState === '22001') {
                 $errors[] = 'Teks yang dimasukkan terlalu panjang dan melebihi batas karakter kolom.';
             } elseif ($sqlState === '23503') {
@@ -192,13 +192,13 @@ require_once '../layout/header.php';
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
             </div>
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Batas Kumpul Bahan *</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Tenggat Kumpul Materi *</label>
                 <input type="date" name="deadline_materi" required value="<?= htmlspecialchars($_POST['deadline_materi'] ?? date('Y-m-d', strtotime('+2 days'))) ?>"
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-                <p class="text-[11px] text-slate-500 mt-1">Maksimal sebelum tanggal tayang</p>
+                <p class="text-[11px] text-slate-500 mt-1">Harus sebelum target tanggal tayang</p>
             </div>
             <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Tgl Posting Diminta *</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Target Tanggal Tayang *</label>
                 <input type="date" name="tgl_posting_diminta" required value="<?= htmlspecialchars($_POST['tgl_posting_diminta'] ?? date('Y-m-d', strtotime('+4 days'))) ?>"
                        class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
                 <p class="text-[11px] text-slate-500 mt-1">Minimal H+3 dari tanggal masuk</p>
