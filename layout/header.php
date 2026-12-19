@@ -52,7 +52,7 @@ $is_media     = !empty($_SESSION['is_media']);
                 </div>
                 <div class="flex items-center space-x-1 sm:space-x-2 text-sm font-medium">
                     <a href="<?= $base_url ?>/index.php"
-                       class="px-3 py-2 rounded-lg transition <?= basename($_SERVER['PHP_SELF']) === 'index.php' && strpos($current_path, '/copm/') === false && strpos($current_path, '/log/') === false ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' ?>">
+                       class="px-3 py-2 rounded-lg transition <?= basename($_SERVER['PHP_SELF']) === 'index.php' && strpos($current_path, '/copm/') === false && strpos($current_path, '/log/') === false && strpos($current_path, '/akun/') === false ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' ?>">
                         Dashboard
                     </a>
                     <a href="<?= $base_url ?>/copm/index.php"
@@ -62,6 +62,10 @@ $is_media     = !empty($_SESSION['is_media']);
                     <a href="<?= $base_url ?>/log/index.php"
                        class="px-3 py-2 rounded-lg transition <?= strpos($current_path, '/log/') !== false ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' ?>">
                         Audit Trail Log
+                    </a>
+                    <a href="<?= $base_url ?>/akun/index.php"
+                       class="px-3 py-2 rounded-lg transition <?= strpos($current_path, '/akun/') !== false ? 'bg-sky-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' ?>">
+                        Akun Media
                     </a>
                     <div class="hidden lg:flex flex-col text-right pl-3 border-l border-slate-700 leading-tight">
                         <span class="text-xs font-semibold text-white"><?= htmlspecialchars($_SESSION['user_name'] ?? '') ?></span>

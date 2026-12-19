@@ -53,8 +53,8 @@ $excel_rows = [[
     'Divisi Pengaju',
     'Nama Event',
     'Tanggal Masuk',
-    'Batas Kumpul Bahan',
-    'Target Tayang',
+    'Tenggat Kumpul Materi',
+    'Target Tanggal Tayang',
     'Status Produksi',
     'Jenis Konten & Spesifikasi',
     'Deskripsi Kebutuhan'
